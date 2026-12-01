@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stx.fan · Zero to Home · Skill evolution 2</title>
+<meta name="description" content="The three zero_to skills as lanes through time, from their first text to v3. The far view shows bundles per transition; zooming in splits them into rules.">
+<link rel="icon" type="image/png" href="signing/favicon.png">
+<link rel="stylesheet" href="zt_evolution2.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="wordmark" href="https://stx.fan/">stx.fan</a>
+  <h1>Skill evolution 2</h1>
+  <p class="how" id="how">Wheel zooms at the pointer. Drag, shift plus wheel or the arrow keys pan. Click a bundle to open it. Keys: plus, minus and 0.</p>
+  <nav class="links"><a href="evolution.html">Evolution 1</a><a href="skills.html">Skills</a><a href="./">Zero to Home</a></nav>
+</header>
+
+<div class="stage" id="stage" tabindex="0" aria-label="Skill evolution map; zoom with the wheel, pan with drag or arrow keys">
+  <div class="world" id="world">
+    <svg class="scene" id="scene" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+  <div class="labels" id="labels" aria-live="off"></div>
+  <div class="guide guide-top" id="guide-top" aria-hidden="true"></div>
+  <div class="guide guide-left" id="guide-left" aria-hidden="true"></div>
+</div>
+
+<footer class="bottom">
+  <div class="row">
+    <span class="band" id="band" aria-live="polite"></span>
+    <div class="legend" id="legend" aria-label="Kinds of change"></div>
+  </div>
+  <nav class="scrub" id="scrub" aria-label="Versions, bundle counts and the visible window">
+    <div class="cols" id="scrub-cols"></div>
+    <div class="marks" id="scrub-marks"></div>
+    <div class="win" id="scrub-win"></div>
+  </nav>
+</footer>
+
+<script type="module" src="zt_evolution2.js"></script>
+</body>
+</html>

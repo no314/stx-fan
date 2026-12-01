@@ -78,9 +78,14 @@ check("no demo tile before a tile that is not a demo", firstDemo === -1 || order
 check("demos in reverse array order", ordered.filter((a) => a.demo).map((a) => a.url).join() === site.apps.filter((a) => a.demo).reverse().map((a) => a.url).join());
 check("each tile is one link", (await page.$$(".tile a")).length === 0);
 for (const a of site.apps) check("app folder exists: " + a.url, existsSync(join(ROOT, a.url, "index.html")));
-check("footer skill links into skills.html", (await page.$$eval(".site-foot .built a", (t) => t.map((x) => x.getAttribute("href") + "|" + x.textContent))).join() === site.skills.map((s) => "skills.html#" + s.id + "|" + s.label).join());
+check("footer skill links", (await page.$$eval(".site-foot .built a", (t) => t.map((x) => x.getAttribute("href") + "|" + x.textContent))).join() === site.skills.map((s) => s.url + "|" + s.label).join());
 check("design skill is named only as such on the homepage", !(await page.evaluate(() => document.body.innerText)).includes("stacks-labs-dapp-design"));
-for (const s of site.skills) check("skill id known to skills page: " + s.id, SKILLS.some((k) => k.id === s.id));
+// Each footer link names a page in this folder and, after a #, a card id on the skills page.
+for (const s of site.skills) {
+  const [file, id] = s.url.split("#");
+  check("footer link target exists: " + s.url, existsSync(join(ROOT, file)) && (id === undefined || SKILLS.some((k) => k.id === id)));
+}
+check("evolution link opens evolution.html", site.skills.some((s) => s.label === "evolution" && s.url === "evolution.html"));
 check("review date", (await page.textContent("#reviewed")) === "last reviewed " + site.reviewed);
 
 // cycle bar, mid-cycle (39.76 percent)

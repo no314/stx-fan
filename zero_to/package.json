@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test zt_test-cycle.mjs",
-    "verify": "node zt_verify-home.mjs",
+    "verify": "node zt_verify-evolution.mjs && node zt_verify-evolution2.mjs && node zt_verify-home.mjs",
     "shot": "node zt_shots.mjs"
   },
   "devDependencies": {

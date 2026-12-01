@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-22",
+  "reviewed": "2026-12-01",
   "quick": [
     { "label": "Dapps", "url": "zero_to/", "front": true },
     { "sep": true, "front": true },
@@ -55,9 +55,9 @@
       "description": "Two transfers or two contract calls, signed one after the other from one button. A demo of the sign queue, with the code to copy." }
   ],
   "skills": [
-    { "id": "static-first-architecture", "label": "static-first-architecture" },
-    { "id": "stacks-dapp-architecture", "label": "stacks-dapp-architecture" },
-    { "id": "stacks-labs-dapp-design", "label": "design skill" },
-    { "id": "merge-prompt", "label": "evolution" }
+    { "url": "skills.html#static-first-architecture", "label": "static-first-architecture" },
+    { "url": "skills.html#stacks-dapp-architecture", "label": "stacks-dapp-architecture" },
+    { "url": "skills.html#stacks-labs-dapp-design", "label": "design skill" },
+    { "url": "evolution.html", "label": "evolution" }
   ]
 }
