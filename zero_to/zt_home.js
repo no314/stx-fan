@@ -23,10 +23,10 @@ function renderTiles(root, apps) {
   }
 }
 
-// Footer line: "Built with" followed by one quiet link per skill into skills.html.
+// Footer line: "Built with" followed by one quiet link per skill, and "evolution" to evolution.html.
 function renderBuilt(root, skills) {
   root.appendChild(el("span", "lbl", "Built with:"));
-  for (const s of skills) root.appendChild(link("skills.html#" + s.id, s.label, "skill"));
+  for (const s of skills) root.appendChild(link(s.url, s.label, "skill"));
 }
 
 // CycleBar from Zero to Signing, in DOM calls. The caret sits at the true position; within

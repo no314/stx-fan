@@ -1,0 +1,104 @@
+/* Skill evolution page: recipes built from tokens only. zt_tokens.css, zt_app.css and the shared
+   parts of zt_home.css (header, intro, section-head, footer) are unchanged. */
+
+/* this page is wider than the rest of zero_to: the map and the version rows need the room */
+.wrap{max-width:1360px}
+.hdr .titles{flex:none;white-space:nowrap}
+
+/* zoom bar: breadcrumbs left, level and zoom-out right */
+.zoombar{display:flex;align-items:center;gap:16px;margin-top:20px;padding:10px 0;border-top:1px solid var(--border-secondary);border-bottom:1px solid var(--border-secondary)}
+.crumbs{list-style:none;display:flex;align-items:baseline;gap:8px;font-size:var(--fs-sm)}
+.crumbs li{color:var(--text-tertiary)}
+.crumbs li.current{color:var(--text-primary)}
+.crumbs li+li::before{content:"/";margin-right:8px;color:var(--border-primary)}
+.crumbs button{background:none;border:none;padding:0;font:inherit;color:var(--text-secondary);cursor:pointer}
+.crumbs button:hover{color:var(--accent-hover);text-decoration:underline}
+.zoombar .level{font:400 12px var(--font-mono);color:var(--text-tertiary)}
+.zoombar .btn[hidden]{display:none}
+
+/* the stage holds the three views; a view zooms in by growing from the clicked node */
+.stage{position:relative;margin-top:20px;min-height:560px}
+.view{animation:zoom-in .28s ease-out}
+@keyframes zoom-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+.view.zooming-out{animation:zoom-out .22s ease-in}
+@keyframes zoom-out{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.04)}}
+
+/* level 1: the concept map */
+.map{width:100%;height:auto;display:block;background:var(--surface-primary);border-radius:var(--radius-lg);padding:8px}
+.map .node rect{fill:var(--surface-secondary);stroke:none;rx:8}
+.map .node.skill rect{fill:var(--surface-fourth);stroke:var(--border-primary);stroke-width:1}
+.map .node.skill{cursor:pointer}
+.map .node.skill:hover rect{stroke:var(--accent);stroke-width:2}
+.map .node.skill:focus-visible rect{stroke:var(--accent);stroke-width:2}
+.map .node.external rect{fill:var(--surface-primary);stroke:var(--border-secondary);stroke-dasharray:4 3}
+.map .node .label{font:500 14px var(--font-body);fill:var(--text-primary)}
+.map .node .sub{font:400 11.5px var(--font-mono);fill:var(--text-tertiary)}
+.map .node.skill .label{font-family:var(--font-mono);font-weight:500;font-size:13.5px}
+.map .edge{fill:none;stroke:var(--border-primary);stroke-width:1.2;marker-end:url(#arrow)}
+.map .edge.skill-edge{stroke:var(--accent)}
+.map .phrase{font:400 12px var(--font-body);fill:var(--text-secondary)}
+.map .phrase-bg{fill:var(--surface-primary)}
+.map-hint{margin-top:10px;font-size:var(--fs-xs);color:var(--text-tertiary)}
+
+.owners{width:100%;border-collapse:collapse;font-size:var(--fs-sm);margin-top:12px;background:var(--surface-primary);border-radius:var(--radius-lg)}
+.owners th,.owners td{padding:10px 16px;text-align:left;border-bottom:1px solid var(--border-tertiary);vertical-align:top}
+.owners th{font:500 13px var(--font-body);color:var(--text-secondary)}
+.owners tr:last-child td{border-bottom:none}
+.owners td.owner{font-family:var(--font-mono);font-size:13px;white-space:nowrap}
+.owners td.owner button{background:none;border:none;padding:0;font:inherit;color:var(--accent-hover);cursor:pointer}
+.owners td.owner button:hover{text-decoration:underline}
+
+.process{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+.process .card{background:var(--surface-primary);border-radius:var(--radius-lg);padding:20px 24px}
+.process .card h3{font:400 20px/1.2 var(--font-display);letter-spacing:var(--ls-slight)}
+.process .card .meta{margin-top:6px;font:400 12px var(--font-mono);color:var(--text-tertiary)}
+.process .card p{margin-top:10px;font-size:var(--fs-sm);line-height:1.5;color:var(--text-secondary);text-wrap:pretty}
+.process .card a{font-size:var(--fs-sm)}
+
+/* level 2: one skill over time */
+.skill-head{display:flex;align-items:baseline;gap:16px}
+.skill-head h2{font:400 26px/1.15 var(--font-display);letter-spacing:var(--ls-slight);font-family:var(--font-mono);font-weight:500;font-size:22px}
+.skill-head .owns{font-size:var(--fs-sm);color:var(--text-secondary);max-width:72ch}
+.timeline{display:grid;gap:10px;margin-top:20px}
+.vcard{background:var(--surface-primary);border-radius:var(--radius-lg);padding:18px 24px;display:grid;grid-template-columns:200px minmax(0,1fr) 420px;gap:32px;align-items:start}
+.vcard .vlabel{font:500 16px var(--font-body);color:var(--text-primary)}
+.vcard .vwhen{margin-top:4px;font:400 11px/1.5 var(--font-mono);color:var(--text-tertiary)}
+.vcard .vwords{margin-top:12px;display:flex;align-items:baseline;gap:6px}
+.vcard .vwords .n{font:500 22px/1 var(--font-mono);color:var(--text-primary)}
+.vcard .vwords .u{font-size:var(--fs-xs);color:var(--text-tertiary)}
+.vcard .vbar{margin-top:8px;height:8px;background:var(--surface-fourth);border-radius:4px;overflow:hidden}
+.vcard .vbar i{display:block;height:100%;background:color-mix(in srgb,var(--accent) 50%,transparent)}
+.vcard .vsum{font-size:var(--fs-sm);line-height:1.55;color:var(--text-secondary);text-wrap:pretty;padding-top:2px}
+.vcard .vsecs{list-style:none;font:400 11px/1.7 var(--font-mono);color:var(--text-tertiary)}
+.vcard .vsecs li{display:flex;gap:10px;align-items:baseline}
+.vcard .vsecs .sn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text-secondary)}
+.vcard .vsecs .sw{width:36px;text-align:right}
+.vcard .vsecs .sb{width:72px;height:4px;background:var(--surface-fourth);border-radius:2px;overflow:hidden}
+.vcard .vsecs .sb i{display:block;height:100%;background:var(--sand-300)}
+.vcard .vsecs .cand .sb i{background:color-mix(in srgb,var(--accent) 50%,transparent)}
+.vcard .vlink{display:inline-block;margin-top:12px;font-size:var(--fs-xs)}
+.tchip{display:grid;grid-template-columns:24px minmax(0,1fr) auto auto auto auto;gap:16px;align-items:center;margin:0 24px;background:var(--surface-fourth);border:1px solid var(--border-secondary);border-radius:var(--radius-md);padding:10px 16px;font:500 13px/1.35 var(--font-body);color:var(--text-primary);cursor:pointer;text-align:left}
+.tchip:hover{border-color:var(--accent);color:var(--accent-hover)}
+.tchip .tarrow{font:400 16px var(--font-mono);color:var(--text-tertiary);text-align:center}
+.tchip .tfrom,.tchip .tcount,.tchip .delta{font:400 11px var(--font-mono);color:var(--text-tertiary)}
+.tchip .arrow{font:400 12px var(--font-mono);color:var(--accent-hover)}
+.legend{margin-top:14px;font-size:var(--fs-xs);color:var(--text-tertiary)}
+
+/* level 3: one change in detail */
+.change-head h2{font:400 26px/1.15 var(--font-display);letter-spacing:var(--ls-slight)}
+.change-head .ctag{margin-top:6px;font:400 12px var(--font-mono);color:var(--text-tertiary)}
+.change-head .cintro{margin-top:12px;font-size:var(--fs-sm);line-height:1.55;color:var(--text-secondary);max-width:72ch;text-wrap:pretty}
+.counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.counts .badge{cursor:default}
+.changes{list-style:none;margin-top:16px;display:grid;gap:10px}
+.changes li{background:var(--surface-primary);border-radius:var(--radius-md);padding:14px 16px;display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:start}
+.changes li .kind{font:500 11px var(--font-body);letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:var(--radius-xs);white-space:nowrap;justify-self:start}
+.changes li .text{font-size:var(--fs-sm);line-height:1.5;color:var(--text-primary);text-wrap:pretty}
+.k-added{background:var(--green-100);color:var(--green-600)}
+.k-reworded{background:var(--surface-secondary);color:var(--text-secondary)}
+.k-kept{background:var(--surface-secondary);color:var(--text-tertiary)}
+.k-moved{background:var(--bronze-200);color:var(--bronze-900)}
+.k-reference{background:var(--bronze-200);color:var(--bronze-900)}
+.k-candidate{background:var(--yellow-100);color:var(--yellow-700)}
+.k-dropped{background:var(--red-100);color:var(--red-600)}
+.change-links{margin-top:16px;display:flex;gap:16px;font-size:var(--fs-sm)}

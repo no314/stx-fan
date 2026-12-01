@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1400">
+<title>stx.fan · Zero to Home · Skill evolution</title>
+<meta name="description" content="How the three zero_to skills changed from their first text to v3: the system they sit in, each skill over time, and every change in each version, at three zoom levels.">
+<link rel="icon" type="image/png" href="signing/favicon.png">
+<link rel="stylesheet" href="zt_tokens.css">
+<link rel="stylesheet" href="zt_app.css">
+<link rel="stylesheet" href="zt_home.css">
+<link rel="stylesheet" href="zt_evolution.css">
+</head>
+<body>
+
+<header class="hdr"><div class="wrap">
+  <div class="titles"><a class="wordmark" href="https://stx.fan/">stx.fan</a><h1>Skill evolution</h1></div>
+  <nav class="quick" id="quick" aria-label="Ecosystem quick links"></nav>
+</div></header>
+
+<main class="wrap">
+
+  <section class="intro" aria-label="What this page shows">
+    <p>Three skills tell Claude how a zero_to app is built, secured and designed. Each one has been rewritten after builds, from a first text to zero_to v3 on 2026-10-19. This page covers those versions; zero_to v4 of 2026-11-21 and every later version are on the <a href="skills.html">skills page</a>. It shows the changes at three zoom levels: the system the skills sit in, one skill over time with the newest version first, and every change in one version.</p>
+    <p>Click a skill on the map to zoom in, click a change between two versions to zoom in again, and use Zoom out or the Escape key to return. The published text of every version is one link away.</p>
+  </section>
+
+  <nav class="zoombar" aria-label="Zoom level">
+    <ol class="crumbs" id="crumbs"></ol>
+    <span class="spacer"></span>
+    <span class="level" id="level"></span>
+    <button type="button" class="btn btn-secondary" id="zoom-out" hidden>Zoom out</button>
+  </nav>
+
+  <div class="stage" id="stage">
+
+    <section class="view view-system" id="view-system" aria-label="The system">
+      <svg class="map" id="map" viewBox="0 0 1312 570" role="img" aria-labelledby="map-title">
+        <title id="map-title">Concept map of the zero_to skills and the process that updates them</title>
+      </svg>
+      <p class="map-hint">Read each arrow as a sentence: the concept it leaves, the phrase on the arrow, the concept it reaches.</p>
+
+      <div class="section-head"><h4>Who owns what after v3</h4></div>
+      <table class="owners" id="owners"><thead><tr><th>Topic</th><th>Owner</th></tr></thead><tbody></tbody></table>
+
+      <div class="section-head"><h4>The process</h4></div>
+      <div class="process" id="process"></div>
+    </section>
+
+    <section class="view view-skill" id="view-skill" aria-label="One skill over time" hidden></section>
+
+    <section class="view view-change" id="view-change" aria-label="One change in detail" hidden></section>
+
+  </div>
+
+  <footer class="site-foot">
+    <a href="https://github.com/no314/stx-fan/tree/main/zero_to" target="_blank" rel="noopener">Github Repository</a>
+    <a href="./">Zero to Home</a>
+    <a href="skills.html">Skills</a>
+    <span class="spacer"></span>
+    <span class="rev" id="reviewed"></span>
+  </footer>
+
+</main>
+
+<script type="module" src="zt_evolution.js"></script>
+</body>
+</html>
