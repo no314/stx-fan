@@ -96,7 +96,10 @@ the file name, in an "Export status" column on every row, and on the Excel
 Pinned hosts: `https://api.hiro.so` (blockchain API and token metadata API share
 one quota), `https://api.leather.io` (prices after the static tables end),
 `https://api.frankfurter.dev` (EUR rates after the static table ends),
-`https://api.bnsv2.com` (BNS name fallback, section 10a). Every v1
+`https://api.bnsv2.com` (BNS name fallback, section 10a). The staking stage
+(section 7d) also reads `https://sbtc-emily.com` (sBTC withdrawal requests) and
+`https://mempool.space/api` (Bitcoin transactions and address history); both
+are visible URL parameters (section 10). Every v1
 and v2 address endpoint is deprecated; the app reads v3 (API v9.6.0, checked
 2026-10-14).
 
@@ -167,9 +170,11 @@ Stages, in order, each with its own line:
 2. Read balance changes. "340 of 1,204 transactions."
 3. Read token movements (STX and FT feeds, then NFT and reconciliation events).
 4. Read stacking locks.
-5. Read opening and closing balances (section 7a). "1 of 2 reads."
-6. Read token details. "4 of 12 tokens."
-7. Read prices. "2 of 3 price series."
+5. Read staking payouts on Bitcoin (section 7d). "3 rows on Bitcoin found."
+   Emily and the Bitcoin API each have their own gate of 30 requests per minute.
+6. Read opening and closing balances (section 7a). "1 of 2 reads."
+7. Read token details. "4 of 12 tokens."
+8. Read prices. "2 of 3 price series."
 
 Counts only; a progress bar appears only when the total is known, and it floors.
 The constraint line under the stage list says the limit and the time left:
@@ -338,6 +343,101 @@ data proves them:
   step shows "Address 2 of 5" with the stages of the current address and the
   state of every address; Retry continues each unfinished address.
 
+## 7d. Staking sheet (decided 2026-12-01)
+
+A fourth sheet, "Staking", and a third CSV file,
+`stacks-export_{address}_{year}_{currency}_staking.csv`. The sheet exists when
+the address has at least one staking row. It covers STX-only staking and Bitcoin
+Staking (protocol bonds), PoX-5 and the PoX-4 calls and locks of the same year.
+
+A **payout** is a signer-manager sending a staker's claimed rewards to the
+staker. Three ways were observed on mainnet on 2026-12-01:
+
+1. sBTC on Stacks: an ordinary `In` row.
+2. An sBTC withdrawal request from the signer-manager to the staker's Bitcoin
+   address (`SPMPMA1V6P430M8C91QS1G9XJ95S59JS1TZFZ4Q4.fastpool-max500-signer-manager`,
+   `SP3RX8RME63CY63G5WZ8XQWZNTYNETYJESQKE071E.stacks-labs`). Nothing moves on
+   the staker's Stacks address.
+3. A payment from the operator's own Bitcoin address, outside any contract
+   (`SP3ZA8J49HPS7M3KD7EB01Y0ZAJS7VJS2NG87MDGN.planbetter-signer-manager`, payer
+   `bc1q77mu96z69d5hksy9gx0wum8rre0xs2jrgvzry8`). The payer address is pinned in
+   `src/staking.js` (`DIRECT_PAYERS`) with its check date; the owner confirmed
+   that the operator always pays from it.
+
+Rows:
+
+- **Copies of Transactions rows** (`Layer` Stacks, `Also on Transactions` Yes):
+  calls to a PoX boot contract, calls to a signer-manager of the address, pool
+  calls `delegate-stx` and `revoke-delegate-stx`, every `Locked` row, and every
+  sBTC `In` row whose sender is a signer-manager of the address.
+- **Rows on Bitcoin** (`Layer` Bitcoin, `Also on Transactions` No): one row per
+  sBTC withdrawal request to a Bitcoin address of the staker, one per operator
+  payment, one per BTC output registered with `register-for-bond`.
+
+`Staking activity`: `Staking call`, `Lock`, `Payout`, `Fee refund` (a direct
+`claim-refund`), `Returned payout` (a direct `reclaim-failed-withdrawal`),
+`Bond lock`. sBTC that arrives through another contract (a batch claim helper)
+is a `Payout` with a note, because the page does not read that transaction's
+events. Seen 2026-12-01: the 1,499,999 sats that came back to
+SP349Q3BGARPT0V1T4H938PY9WK787PHPRFS3YAG after request 4304 failed arrive this
+way.
+
+Signer-managers of the address: the `signer-manager` and `old-signer-manager`
+arguments of its pox-5 calls in the loaded range, `pox-5::get-staker-info` and
+`get-bond-membership` as of the load, and every contract that sent it sBTC and
+that `pox-5::get-signer-info` knows.
+
+Bitcoin addresses of the staker: every `{hashbytes, version}` tuple in the
+arguments of its staking calls (`signer-calldata` holds a serialized Clarity
+value whose shape differs per signer-manager), and the answer of the
+signer-manager's own reader. The reader is found in the deployed interface by
+signature: read-only, one principal argument, an output that holds `hashbytes`
+and `version` (`get-payout-config` on Fast Pool, `get-pox-addr` on the others).
+
+Withdrawal requests: `GET {emily}/withdrawal/recipient/{scriptPubKey}` lists
+them; only a request whose `sender` is a signer-manager of the address is kept.
+Emily is the sBTC operators' API, so each request is confirmed on chain:
+
+- the staker, from `get-withdrawal-request-staker` on the signer-manager when it
+  has that function, otherwise from the signer-manager's own log event in the
+  request transaction (settling a request deletes the map entry). A request of
+  another staker is dropped. A staker that cannot be confirmed gets a note.
+- the payment, from the Bitcoin transaction itself: a confirmed transaction with
+  an output that pays the script exactly the requested amount.
+
+A request that is not confirmed, or whose Bitcoin transaction does not pay it,
+is a row with its status, no amount and a note. The row shows what the staker
+received. The unused part of the fee reserve comes back later as sBTC
+(`claim-refund`) and is its own row.
+
+Time and year: a paid row takes the Bitcoin block time and belongs to the year
+of that time (decided 2026-12-01). An unpaid request takes the time of its
+Stacks transaction. `Transaction ID` holds the Stacks transaction when there is
+one.
+
+Bond locks: the txid is computed from the `tx` bytes of `btc-lockup` (the
+segwit serialization; the witness is removed before hashing) and the output is
+checked on Bitcoin. The row has direction `Locked`, the amount, no price and no
+value, like an STX lock.
+
+Columns: the 32 Transactions columns unchanged, then `Layer`, `Staking
+activity`, `Signer-manager`, `Bitcoin transaction`, `Bitcoin block time (UTC)`,
+`Bitcoin address`, `sBTC withdrawal request`, `Withdrawal status`, `Also on
+Transactions`.
+
+Excel: every cell of a row on Bitcoin has an orange fill (`FFC288`, the design
+token `--bitcoin-300`); other rows have none. The writer has no styles, so the
+written zip is patched: one fill and one cell format in `xl/styles.xml`, and the
+style on the row and on each of its cells. CSV has no fill; `Layer` carries the
+same information.
+
+Prices: rows on Bitcoin use the BTC series at the Bitcoin block time with the
+24-hour guard, the same series as sBTC.
+
+Balances: rows on Bitcoin are not movements of the Stacks address and do not
+enter the check. Transactions and Balances do not change. The About sheet says
+that the Staking sheet repeats Transactions rows.
+
 ## 7a. Balances and the reconciliation check (decided 2026-10-15)
 
 A year export also needs what the address held. Per asset, the export gives the
@@ -463,9 +563,14 @@ Shown on the review step and the About sheet.
 - **Other rewards.** Reward contracts that pay sBTC to many addresses at once
   (dual stacking `distribute-rewards`, for example) show as `In` rows with the
   note "This address did not send this transaction."
-- **PoX-5 rewards.** Rewards accrue as sBTC and arrive when a signer manager
-  pays a claim: that payment is an ordinary `In` row of sBTC. Accrued rewards
-  that are not claimed are not movements and are not in the export.
+- **PoX-5 payouts.** A payout in sBTC is an ordinary `In` row. A payout in BTC
+  has no row on the Transactions sheet; the Staking sheet has it when the
+  signer-manager paid through an sBTC withdrawal request or from a pinned
+  Bitcoin address (section 7d). Rewards that are not paid out are not movements.
+- **Staking sheet limits.** A Bitcoin address that was replaced before the
+  loaded year is not found. BTC that returns from a bond lock has no row. No
+  payout through an sBTC pool contract is classified. Emily's retention of old
+  requests is not known.
 - **Liquid staking.** stSTX (StackingDAO,
   `SP4SZE494VC2YC5JYG7AYFQ44F5Q4PYV7DVMDPBG.ststx-token`) and similar tokens show
   as ordinary movements: a deposit is STX `Out` and stSTX `In` (mint), a
@@ -492,7 +597,11 @@ footer control is "Clear Cache and Reset": it deletes the saved loads on this
 device and clears the URL, after a confirm. The data is public chain data.
 
 Order, always visible at the current value:
-`?address=SP...&year=2025&currency=USD&api=https://api.hiro.so&rpm=45`.
+`?address=SP...&year=2025&currency=USD&api=https://api.hiro.so&btcapi=https://mempool.space/api&emily=https://sbtc-emily.com&rpm=45`.
+`btcapi` and `emily` are the Bitcoin read hosts of the staking stage, shown at
+their current value like `api` (decided 2026-12-01): the page sends the staker's
+Bitcoin address to them. A cached load carries a revision; a load saved by an
+earlier build is loaded again, not read.
 Several addresses: `address=SP1,SP2,SP3` (resolved addresses, not names).
 `year` is a year (`2025`) or `all`. `?fixture=` runs
 the whole app offline (section 13).
@@ -662,7 +771,15 @@ affiliation.
 - Sum of "Fee paid by this address" equals the sum of fees the address paid.
 - EUR values use the ECB rate of the date; a missing rate gives no price.
 - A token name starting with `=` exports as text in both formats.
-- The Excel file opens with two sheets; the CSV parses back to the same rows.
+- The Excel file opens with the sheets Transactions, Balances and About, and
+  Staking when there are staking rows; the CSV parses back to the same rows.
+- Staking (section 7d): SP374RMXRCP8SZCWYT21KX7ETY3V2WSQPNGEZ7GF8 for 2026 has
+  its pox-5 calls, its `Locked` rows, its sBTC payouts and one row on Bitcoin for
+  each of the requests 5209, 5489 and 5713; SP3YEESN339BJGD0C5JBF75MMDK2H1QJMH8P2KA4
+  has the operator payments; SP349Q3BGARPT0V1T4H938PY9WK787PHPRFS3YAG has its bond
+  registration and its payouts, with the failed request 4304 as a row without an
+  amount. Only rows on Bitcoin have the fill; a test reads the file back.
+- Transactions and Balances are the same as before for every existing fixture.
 - Zero external requests in fixture mode; nothing in browser storage; no em
   dash.
 - Connect Wallet fills the field with the mainnet Stacks address; a testnet
