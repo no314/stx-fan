@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1200">
+<title>Signer-manager details and history · Zero To Signing Sidekick</title>
+<link rel="icon" type="image/png" href="./favicon.png">
+  <script type="module" crossorigin src="./assets/app-DCGYfeFG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/app-C4MB00Nz.css">
+  <link rel="stylesheet" crossorigin href="./assets/history-_GUych_W.css">
+  <link rel="stylesheet" crossorigin href="./assets/xverse-page-DIIFavh0.css">
+</head>
+<body>
+<div class="wrap xv hist">
+  <h1 class="heading-sm" style="margin:40px 0 8px">Signer-manager details and history</h1>
+  <p class="xv-lead">A signer-manager is the contract stakers stake to and that collects a signer's sBTC rewards. Reference v2 is the current Stacks Labs reference and the one this app deploys by default. Every deployment is immutable, so a staker reads the manager they stake to, not the newest reference.</p>
+
+  <div class="xv-card">
+    <h2 class="heading-xs">Reference v2, the current reference</h2>
+    <p>Source: stacks-core <code>contrib/core-contract-tests/contracts/signer-manager-v2.clar</code> at commit <a href="https://github.com/stacks-network/stacks-core/blob/4fea45dc49c981c416243198ecae77c4bc20e785/contrib/core-contract-tests/contracts/signer-manager-v2.clar" target="_blank" rel="noopener">4fea45dc4</a>, the post-audit revision (PR 7922, merged 2026-12-14). The repository file is a test fixture that mixes the testnet pox-5 with the mainnet sBTC contracts; the deployed builds swap one set of principals each and change nothing else.</p>
+    <div class="xv-need"><span class="k">mainnet</span><span><a href="https://explorer.hiro.so/txid/SP1HQ49H7EQ42SFJYVHRM3T7JBW2GWTG98M53JHC1.signer-manager-v2?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener"><code>SP1HQ49H7EQ42SFJYVHRM3T7JBW2GWTG98M53JHC1.signer-manager-v2</code></a><br>structure hash <code>3c04891ad12d69a260ba5c6c0a4dcb0e071a5d51f7a93fc5b6a73d8fbab8c9d6</code></span></div>
+    <div class="xv-need"><span class="k">testnet</span><span><a href="https://explorer.hiro.so/txid/ST1HQ49H7EQ42SFJYVHRM3T7JBW2GWTG98Q0EC0GM.signer-manager-v2?chain=testnet&amp;tab=sourceCode" target="_blank" rel="noopener"><code>ST1HQ49H7EQ42SFJYVHRM3T7JBW2GWTG98Q0EC0GM.signer-manager-v2</code></a><br>structure hash <code>2a74d79300b1150c267577bad2c77c42117a7b5387bc59f5eb7e7d4057df7201</code></span></div>
+    <p>What an operator should know: the fee ceiling (<code>get-max-fees-bips</code>) starts at 100% and can only be lowered, never below the current fee; lower it before accepting public stakes so stakers can rely on it. A fee change applies to every reward cycle not yet pulled with <code>claim-rewards</code>, rewards already earned included; there is no delay. The last admin cannot be removed. Stakers choose a Bitcoin payout (with a fee budget and a <code>min-claim</code> floor for third-party claims) or an sBTC payout to themselves or another principal; omitting the payout calldata on a later stake leaves the stored choice unchanged. Optional: a staker allowlist, which blocks non-listed stakers from staking, extending or updating, and a metadata URI.</p>
+  </div>
+
+  <div class="xv-card">
+    <h2 class="heading-xs">What changed, by lineage</h2>
+    <p>v1 is the first reference (stacks-core 4.0.0); managers deployed from it keep working. Max 500 is an operator's own design that v2 adopted several ideas from and replaced its fixed 5% cap with an admin ceiling that only goes down. Planbetter books the whole pull as fees and pays members off chain, so most rows do not apply to it.</p>
+    <table class="hist-table">
+      <thead><tr><th>Feature</th><th>v1</th><th>Max 500</th><th>v2</th></tr></thead>
+      <tbody>
+        <tr><td>Rewards settled separately from payout, so small rewards accumulate</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Staker's minimum for payouts others trigger (<code>min-claim</code>)</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>sBTC dust-limit check before paying</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Staker sets their own payout settings directly</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Unclaimed rewards reserved per cycle and bond</td><td>no</td><td>yes</td><td>yes</td></tr>
+        <tr><td>Never left without an admin</td><td>no</td><td>admin cannot remove themselves</td><td>last admin cannot be removed</td></tr>
+        <tr><td>Fee cap</td><td>none (up to 99.99%)</td><td>fixed at 5%</td><td>set by the admin, can only go down</td></tr>
+        <tr><td>Fee increases delayed by two cycles</td><td>no</td><td>yes</td><td>no</td></tr>
+        <tr><td>Unused withdrawal fees refunded to stakers</td><td>no</td><td>yes</td><td>no</td></tr>
+        <tr><td>Accepts v1's two-field payout calldata</td><td>n/a</td><td>yes</td><td>no</td></tr>
+        <tr><td>Omitting payout calldata keeps the stored config</td><td>no, it is deleted</td><td>no, it is deleted</td><td>yes</td></tr>
+        <tr><td>Payout as sBTC to another principal</td><td>no</td><td>no</td><td>yes</td></tr>
+        <tr><td>Retry a failed withdrawal</td><td>no</td><td>no</td><td>yes</td></tr>
+        <tr><td>Optional staker allowlist, metadata URI</td><td>no</td><td>no</td><td>yes</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="xv-card">
+    <h2 class="heading-xs">Deployments this app recognizes</h2>
+    <p>Recognition is by structure hash: the Clarity tokens with comments and formatting dropped, so a reformatted copy of the same code matches. It identifies a lineage; it is not an endorsement. Paste any of these as "Bring your own" and the app names it.</p>
+    <table class="hist-table">
+      <thead><tr><th>Manager</th><th>Lineage</th><th>Structure hash</th></tr></thead>
+      <tbody>
+        <tr><td><a href="https://explorer.hiro.so/txid/SP1HQ49H7EQ42SFJYVHRM3T7JBW2GWTG98M53JHC1.signer-manager-v2?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener">Stacks Labs reference v2</a></td><td>v2</td><td><code>3c04891ad12d69a260ba5c6c0a4dcb0e071a5d51f7a93fc5b6a73d8fbab8c9d6</code></td></tr>
+        <tr><td><a href="https://explorer.hiro.so/txid/SPMPMA1V6P430M8C91QS1G9XJ95S59JS1TZFZ4Q4.fastpool-max500-signer-manager?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener">Fastpool Max 500</a> (also deployed as Senseinode)</td><td>Max 500</td><td><code>ce374c861cca311f06822a053c8cd675c515ac6f40044b3495d73ae10a349f32</code></td></tr>
+        <tr><td><a href="https://explorer.hiro.so/txid/SP3TB3AJ0XMZ9S6CGY2CQ6R06H1Z6DJQ1SH15ZP2H.signer-manager-stillearly?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener">v1 reference</a> (this app's earlier pinned example)</td><td>v1</td><td><code>10fa8f7bfc6e41213b82682310aa0c7479214a87fd92d378892a74ffbe2b4357</code></td></tr>
+        <tr><td><a href="https://explorer.hiro.so/txid/SP8HK160YD5GHXP69VGA0TC7AQJ1X4CDW3XVERSE.xverse-signer-manager-1?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener">Xverse early reference</a></td><td>v1</td><td><code>d652c7e993fbbcc562b41b0e7daa8861b229d39b0cea92179dac7ca7a8d34cdf</code></td></tr>
+        <tr><td><a href="https://explorer.hiro.so/txid/SP3ZA8J49HPS7M3KD7EB01Y0ZAJS7VJS2NG87MDGN.planbetter-signer-manager?chain=mainnet&amp;tab=sourceCode" target="_blank" rel="noopener">Planbetter</a></td><td>own design</td><td><code>0bb400babfd64e4d25c4a1722067bf9c71d18d3e01898f2dbddf78be766b24e8</code></td></tr>
+        <tr><td>Reference v2, testnet build</td><td>v2</td><td><code>2a74d79300b1150c267577bad2c77c42117a7b5387bc59f5eb7e7d4057df7201</code></td></tr>
+        <tr><td>Earlier testnet variant (no314/stx-fan, commit efe2640)</td><td>v1</td><td><code>75c4f191cdce1372b0869cb4b068232c740288f769edf9b60a2416059ada9183</code></td></tr>
+      </tbody>
+    </table>
+    <p>Other designs exist on mainnet. The app treats an unrecognized paste as deployable and tells you it did not recognize it.</p>
+  </div>
+
+  <p class="xv-foot"><a href="./">Back to Zero To Signing</a></p>
+</div>
+</body>
+</html>
