@@ -92,6 +92,7 @@ Port `cycleView` and `CycleBar` from Zero to Signing `src/steps.jsx` to plain JS
 - sBTC to Stacks gas: Swap a little sBTC for STX gas in one signature, starting from zero STX. The sponsor is repaid inside the same transaction.
 - sBTC Deposit Recovery: A confirmed BTC deposit that never minted sBTC. Paste the txid: the page proves the recipient and re-registers the deposit with the signers.
 - Zero to Block Estimate (added 2026-12-09): Paste a Bitcoin block height or hash. The page shows when the block arrived, or when it is expected.
+- sBTC Deposit Reclaim (added 2026-12-17): For the rare failed sBTC deposit that neither its wallet nor the bridge can reclaim. Paste the txid: the page proves the reclaim path, and after the lock expires your own wallet signs the BTC back.
 - Zero to Batch Tx (demo, added 2026-11-19): Two transfers or two contract calls, signed one after the other from one button. A demo of the sign queue, with the code to copy.
 
 Order: Signing, Claiming, BNS, gas, Deposit Recovery (assumed from the accepted mock).
