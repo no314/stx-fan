@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-12-09",
+  "reviewed": "2026-12-17",
   "quick": [
     { "label": "Dapps", "url": "zero_to/", "front": true },
     { "sep": true, "front": true },
@@ -53,6 +53,8 @@
       "description": "A USDCx deposit from Ethereum that never minted on Stacks. Paste the Ethereum txid: the page checks Circle's attestation and lets you mint it from your own wallet." },
     { "name": "Zero to Block Estimate", "url": "block-estimate/", "meta": "no wallet, no keys, Bitcoin mainnet",
       "description": "Paste a Bitcoin block height or hash. The page shows when the block arrived, or when it is expected." },
+    { "name": "sBTC Deposit Reclaim", "url": "sbtc-deposit-reclaim/", "meta": "wallet signs, mainnet",
+      "description": "For the rare failed sBTC deposit that neither its wallet nor the bridge can reclaim. Paste the txid: the page proves the reclaim path, and after the lock expires your own wallet signs the BTC back." },
     { "name": "Zero to Batch Tx", "url": "batch-tx/", "meta": "wallet signs, mainnet and testnet", "demo": true,
       "description": "Two transfers or two contract calls, signed one after the other from one button. A demo of the sign queue, with the code to copy." }
   ],
